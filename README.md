@@ -1,77 +1,42 @@
-# Serverless freight dispatch automation
+# Freight dispatch
 
-Dispatchers matched loads by hand and retyped delivery paperwork. This flow matches each load to the closest legal driver, reads the paperwork and prepares the invoice.
+**Infinity Rift**  ·  Serverless freight dispatch automation
 
-**What it changes:** Dispatchers spend less time matching loads and chasing paperwork.
+[Interactive demo](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/freight-dispatch) &nbsp; · &nbsp; [Walkthrough](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/freight-dispatch#v) &nbsp; · &nbsp; [Portfolio](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app)
 
-**[Run it or watch the walkthrough](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/freight-dispatch)** · [All projects](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app)
+![Pickup locations at the default setting](docs/preview.png)
 
-## What this repo is
+Reduce the search radius to see which loads lose a driver.
 
-A recreation of a project I delivered to a client. The code and data here were written for this demo. The client is not named, and none of their code or data is included.
+## Try a decision
 
-- **Real here:** the decision rules in `rules.js`, the tests, and the page that runs them.
-- **Simulated here:** the cloud services, the AI model scores and all the data. Nothing is sent anywhere.
+Set **Longest empty drive to pickup** to **20 miles**, then **200 miles**. Follow **L-302** in the results.
 
-## How it works
+| Setting | Decision | Reason |
+|---|---|---|
+| 20 miles | Suggest Driver B, 56 miles away | Farther than the 20 mile limit |
+| 200 miles | Driver B assigned, 56 miles away | Right trailer, enough hours, within 200 miles |
 
-```mermaid
-flowchart LR
-  S0["Load request"] --> S1
-  S1["Validate"] --> S2
-  S2["Match a driver"] --> S3
-  S3["Read paperwork"] --> S4
-  S4["Invoice"] --> S5
-  S5["Track"]
-  S5 --> D{Decision}
-  D --> Done
-  D --> Person["Needs a person"]
-  D --> Stopped
+## Publication history
+
+Published as a public recreation during the week of December 14, 2026. The commit history starts with this portfolio release. Recreated from a delivered client workflow. To respect client NDAs, original repositories, identities, operational records and credentials stay private.
+
+This edition runs JavaScript rules on synthetic records. Model scores and third-party responses are fixtures. No client account or live integration is required.
+
+## Run locally
+
+Open [index.html](index.html) in a browser. Use Node.js 20 or later for the tests. No dependencies or API keys are required.
+
+```sh
+npm test
+node -e "console.table(require('./rules.js').run())"
 ```
 
-Every item ends in one of three ways: done, needs a person, or stopped. Each decision comes with a reason.
+## Engineering guide
 
-## Sample results
+- [Architecture, workflow and integration boundaries](docs/architecture.md)
+- [Input samples, outputs and parameter contract](docs/contract.md)
+- [Verification matrix and release checklist](docs/verification.md)
+- [Confidentiality and security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Release history](CHANGELOG.md)
 
-With "Longest empty drive to pickup" set to 100 miles:
-
-| Item | Input | Result | What happens | Why |
-|---|---|---|---|---|
-| L-301 | Dry van, Dallas pickup, 6 hours of driving | Done | Driver A assigned, 14 miles away | Right trailer, enough hours, within 100 miles |
-| L-302 | Reefer, Shreveport pickup, 5 hours of driving | Done | Driver B assigned, 56 miles away | Right trailer, enough hours, within 100 miles |
-| L-303 | Dry van, Tulsa pickup, 10 hours of driving | Stopped | Not assigned | No driver has 10 legal hours left |
-| L-304 | Delivery proof with no signature | Needs a person | Invoice held | No signature, so a person checks before billing |
-| L-305 | Carrier system timed out twice, then answered | Done | Status updated on try 3 | Waited 2s, then 4s; the queue kept the message |
-
-Move the slider on the page and the results change.
-
-## Rules it never breaks
-
-- A driver without enough legal hours is never assigned
-- No signature, no invoice
-- Failed calls retry from a queue, so nothing is lost
-
-## Run it
-
-```bash
-npm test      # checks every decision, needs Node 20 or newer, nothing to install
-npm start     # opens the page on a local server
-```
-
-You can also open `index.html` directly.
-
-## Files
-
-| File | What it holds |
-|---|---|
-| `rules.js` | Sample data and the `decide` function |
-| `rules.test.js` | One test per decision, plus one for the slider |
-| `index.html` | The interactive page |
-
-## In production
-
-The full version used AWS Lambda, Step Functions, SQS, Textract, RDS, EventBridge. The rules sit between the AI step and any action, so the model suggests and plain code decides.
-
----
-
-Ethan Paulson · [Portfolio](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app) · [LinkedIn](https://www.linkedin.com/in/ethan-paulson-mba/) · ethan@infinityrift.com
+Built by [Ethan Paulson, MBA](https://www.linkedin.com/in/ethan-paulson-mba/) · [Infinity Rift](https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app)

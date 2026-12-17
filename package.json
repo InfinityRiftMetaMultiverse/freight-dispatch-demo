@@ -1,6 +1,6 @@
 {
   "name": "freight-dispatch-demo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Serverless freight dispatch automation",
   "scripts": {
@@ -9,5 +9,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "homepage": "https://ethan-paulson-portfolio-infinityriftmetamultiverses-projects.vercel.app/projects/freight-dispatch"
 }
